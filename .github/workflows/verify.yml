@@ -1,0 +1,32 @@
+name: Verify Continuity
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - run: node -e "import('google-auth-library').then(x=>{if(!x.OAuth2Client)process.exit(1)})"
+      - run: npm test
+      - run: python -m pip install playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python test/browser.py
+      - name: Verify Docker, including SQLite
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait
+          curl --fail --silent http://127.0.0.1:8788/healthz | grep -F '"ok":true'
+          curl --fail --silent http://127.0.0.1:8788/api/me | grep -F '"items":[]'
+          docker compose exec -T continuity sh -c 'test "$(id -u)" != 0 && test -s /data/continuity.sqlite'
+      - name: Remove the disposable CI container and volume
+        if: always()
+        run: docker compose down -v

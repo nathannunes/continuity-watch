@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151b19"><meta name="description" content="Keep track of what you watched and find the next title in a movie series.">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><title>Continuity · Find your next frame</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell header">
+ <a class="brand" href="/" aria-label="Continuity home"><span class="mark" aria-hidden="true">◈</span>continuity<span class="brand-dot">.</span></a>
+ <nav aria-label="Main navigation"><button id="discover" type="button">Discover</button><button id="shelf" type="button">My shelf <span id="count">0</span></button></nav>
+ <div class="account"><label class="sr" for="region">Streaming region</label><select id="region" aria-label="Streaming region"><option value="US">United States</option></select><button class="button low" id="profile" type="button">Profile</button></div>
+</header>
+<main id="main" class="shell">
+<section id="hero" class="hero">
+ <div class="intro"><p class="eyebrow">A WATCH ORDER &amp; PERSONAL SHELF</p>
+ <h1>Find your<br>next <em>frame.</em></h1>
+ <p>Save what you want to watch. Pick up a series where you left off. See release order or story order when we know both.</p>
+ <form id="search" role="search"><label class="sr" for="query">Search movies, TV shows and collections</label><input id="query" name="q" placeholder="Search a title or collection" maxlength="80"><button class="button primary" type="submit">Search <span aria-hidden="true">↗</span></button></form>
+ </div><div class="cover" aria-hidden="true"><span class="cover-label">CONTINUITY / VOL. 01</span><div class="slate"><i></i><i></i><i></i><b>▶</b></div><div class="cover-bottom">IN SEQUENCE <span>001 — ∞</span></div></div>
+</section>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="flash" hidden role="status"></div>
+<div id="view"><p class="quiet">Opening the catalog…</p></div>
+</main>
+<footer class="shell footer"><strong>continuity.</strong><p>Private by default. Sharing creates a link to a snapshot you can revoke.</p><details><summary>About &amp; credits</summary><p>This product uses the <a href="https://www.themoviedb.org/">TMDB</a> API but is not endorsed or certified by TMDB. Where-to-watch data is supplied by <a href="https://www.justwatch.com/">JustWatch</a> through TMDB when configured. Availability varies by region and can change. Offline guide illustrations and summaries are original; offline mode has no streaming data.</p></details></footer>
+<dialog id="dialog"><div class="dialog-inner"><button id="dismiss" aria-label="Close dialog" type="button" class="button low close">×</button><div id="dialog-content"></div></div></dialog>
+<noscript><p class="shell">Enable JavaScript to search and manage your shelf.</p></noscript>
+</body>
+</html>
