@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
-      - run: node -e "import('google-auth-library').then(x=>{if(!x.OAuth2Client)process.exit(1)})"
+      - run: node -e "import('jose').then(x=>{if(!x.jwtVerify)process.exit(1)})"
       - run: npm test
       - run: python -m pip install playwright==1.57.0
       - run: python -m playwright install --with-deps chromium

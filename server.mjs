@@ -21,7 +21,7 @@ const validShare=/^[A-Za-z0-9_-]{24}$/;
 const MAX=3000;
 const now=()=>Date.now();
 const DAY=86400000;
-function same(a,b){return typeof a==='string' && typeof b==='string' && a.length===b.length && timingSafeEqual(Buffer.from(a),Buffer.from(b));}
+function same(a,b){return typeof a==='string' && typeof b==='string' && Buffer.byteLength(a)===Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a),Buffer.from(b));}
 class Problem extends Error{constructor(status,message){super(message);this.status=status;}}
 async function jsonBody(req,limit=16384){
  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))throw new Problem(415,'Use JSON');
@@ -56,6 +56,7 @@ export function makeApp(opts={}){
  const movie=opts.catalog||catalog({token:opts.tmdbToken});
  const clientId=text(opts.googleId,300),secret=text(opts.googleSecret,300);
  const google=!!(clientId&&secret);
+ let googleVerifier;
  const cookieName=secure?'__Host-continuity':'continuity';
  const limits=new Map();
  let lastClean=0;
@@ -130,11 +131,15 @@ export function makeApp(opts={}){
   if(!result.ok)throw new Error('Google sign-in exchange failed');
   const {id_token}=await result.json();
   if(!id_token)throw new Error('Google did not return identity');
-  // The Google-maintained client verifies signature, time, audience, and issuer. Never use email as identity.
-  const {OAuth2Client}=await import('google-auth-library');
-  const googleClient=new OAuth2Client(clientId);
-  const ticket=await googleClient.verifyIdToken({idToken:id_token,audience:clientId});
-  const claims=ticket.getPayload();
+  // Verify via the published Google JWKS; the maintained JOSE library handles signature and claims.
+  googleVerifier ||= import('jose').then(({createRemoteJWKSet,jwtVerify})=>{
+   const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'),{timeoutDuration:5000});
+   return id=>jwtVerify(id,keys,{algorithms:['RS256'],issuer:['https://accounts.google.com','accounts.google.com'],
+    audience:clientId,requiredClaims:['iss','aud','sub','iat','exp','nonce'],maxTokenAge:'15 minutes',clockTolerance:30});
+  });
+  const {payload:claims}=await (await googleVerifier)(id_token);
+  const audiences=Array.isArray(claims.aud)?claims.aud:[claims.aud];
+  if((audiences.length>1||claims.azp!==undefined)&&claims.azp!==clientId)throw new Error('Unexpected authorized party');
   if(!same(claims?.nonce,auth.nonce)||!text(claims?.sub,255))throw new Error('Google identity did not match the sign-in request');
   return {sub:claims.sub,name:text(claims.name,64)||'Film fan'};
  }
